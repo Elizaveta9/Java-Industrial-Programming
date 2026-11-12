@@ -1,25 +1,37 @@
 package com.example.motorvehicles.controller;
 
-import com.example.motorvehicles.model.Vehicle;
-import com.example.motorvehicles.repository.VehicleRepository;
-import com.example.motorvehicles.repository.VehicleSpecification;
-import jakarta.validation.Valid;
+import java.util.HashMap;
+import java.util.Map;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
-import java.util.HashMap;
-import java.util.Map;
+import com.example.motorvehicles.model.Vehicle;
+import com.example.motorvehicles.repository.VehicleRepository;
+import com.example.motorvehicles.repository.VehicleSpecification;
+
+import jakarta.validation.Valid;
 
 @Controller
-@RequestMapping("/vehicles")
+@RequestMapping("/")
 public class VehicleController {
     @Autowired
     private VehicleRepository repository;
 
-    @GetMapping
+    @GetMapping 
+    public String index() {
+        return "index";
+    }
+
+    @GetMapping("/vehicles")
     public String vehiclesList(Model modelTH,
                                @RequestParam(defaultValue = "") String brand,
                                @RequestParam(defaultValue = "") String model,
@@ -43,13 +55,13 @@ public class VehicleController {
         return "vehicles-list";
     }
 
-    @GetMapping("/add")
+    @GetMapping("/vehicles/add")
     public String addVehicle(Model model) {
         model.addAttribute("vehicle", new Vehicle());
         return "vehicle-add";
     }
 
-    @PostMapping("/add")
+    @PostMapping("/vehicles/add")
     public String addVehiclePost(Model model, @ModelAttribute("vehicle") @Valid Vehicle vehicle, BindingResult bindingResult) {
         if (bindingResult.hasErrors()) {
             return "vehicle-add";
@@ -64,13 +76,13 @@ public class VehicleController {
         return "redirect:/vehicles";
     }
 
-    @GetMapping("/{id}/edit")
+    @GetMapping("/vehicles/{id}/edit")
     public String editVehicle(Model model, @PathVariable Long id) {
         model.addAttribute("vehicleToEdit", repository.findById(id));
         return "vehicle-edit";
     }
 
-    @PostMapping
+    @PostMapping("/vehicles")
     public String editVehiclePatch(Model model, @ModelAttribute("vehicleToEdit") @Valid Vehicle vehicle, BindingResult bindingResult) {
         if (bindingResult.hasErrors()) {
             return "vehicle-edit";
