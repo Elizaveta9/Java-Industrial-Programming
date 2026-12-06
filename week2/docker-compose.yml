@@ -1,0 +1,39 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: motor-vehicles-db
+    environment:
+      POSTGRES_DB: motor-vehicles
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: "1554"
+    ports:
+      # Exposed so you can still connect from the host (psql, make run, etc.)
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d motor-vehicles"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  app:
+    build: .
+    image: motor-vehicles
+    container_name: motor-vehicles-app
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # Inside the compose network the database is reachable by service name
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/motor-vehicles
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: "1554"
+      SERVER_PORT: "8081"
+    ports:
+      - "8081:8081"
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
